@@ -1,158 +1,66 @@
-PULSE-AI
+# PULSE-AI
 
-Pharmaceutical Unified Logistics & Supply Engine
+**Pharmaceutical Unified Logistics & Supply Engine**
 
-Intelligent Healthcare Supply Chain Management
+A responsive, self-contained research prototype for pharmaceutical inventory, traceability, and distribution operations. Designed around the needs of smaller pharmacies and distributors in Pakistan.
 
-1. Project Overview
+## Quick start
 
-PULSE-AI is a research-driven pharmaceutical supply chain management platform designed to modernize pharmaceutical distribution, pharmacy operations, inventory management, and healthcare logistics through artificial intelligence and automation.
+Open `index.html` in a modern browser. No installation, API key, server, or internet connection is required for the application itself. For a public demo, upload `index.html` to the root of a GitHub repository and enable GitHub Pages from the `main` branch, root folder.
 
-The project focuses on developing affordable, intelligent, and scalable technology for pharmaceutical businesses, particularly in developing markets such as Pakistan.
+## Working modules
 
-2. Problem Statement
+| Module | Implemented behavior |
+| --- | --- |
+| Overview | Live inventory and sales totals, expiry and replenishment priorities, activity |
+| Inventory | Product catalog, individual box register, filters, printable Code 39 labels, CSV export |
+| Receive stock | Validated batch, expiry, supplier, purchase price, quantity and unique ID for every box |
+| Billing | FEFO allocation, exact-code entry, stock validation, multi-line invoices, printable picking codes |
+| Expiry | Expired, 30-day and 90-day stock views; expired items blocked from sales |
+| Demand forecast | Transparent 30-day net sales baseline, lead time, safety buffer, minimum stock and reorder suggestion |
+| Batch recalls | Local product/batch blocking, rejection of further receipts of recalled batches, affected invoice lookup |
+| Purchase orders | Local order records, forecast-to-order prefill, received/cancelled status |
+| Returns | Quantity checked against original invoice; returned stock quarantined rather than resold |
+| Audit trail | Local event log for key operations |
+| Data & settings | JSON and CSV exports, sample data reset, empty workspace |
 
-The pharmaceutical supply chain faces several operational challenges:
+## Demo walkthrough
 
-- Manual ordering and inventory management.
-- Fragmented pharmaceutical distribution.
-- High operational and logistics costs.
-- Medicine shortages and excessive stock.
-- Financial losses caused by expired medicines.
-- Limited batch-level traceability.
-- Inefficient product recall management.
-- Lack of intelligent seasonal demand forecasting.
-- Dependence on manual sales representatives.
-- Limited real-time communication between pharmacies and distributors.
+1. Open Overview to see synthetic sample records.
+2. Go to Inventory and add a product, or use an existing sample product.
+3. Receive stock: enter a batch, future expiry, supplier, number of boxes and units per box. Print or note the generated box codes.
+4. Open Billing. Select a product and quantity for first-expiry-first-out (FEFO) allocation or enter an exact box code. Complete the bill, then print the invoice to identify the boxes for picking.
+5. Open Expiry monitoring and Batch recalls. Record a recall for a sample batch and confirm that its boxes are no longer eligible for billing.
+6. Open Demand forecast, choose a supplier lead time and create a local order from a recommendation.
+7. Record a return against an invoice. Returned units are not added back to available inventory.
+8. Export a backup from Data & settings.
 
-3. Proposed Solution
+## Architecture
 
-PULSE-AI aims to establish a unified digital ecosystem connecting pharmaceutical manufacturers, distributors, warehouses, pharmacies, and healthcare institutions.
+- `index.html`: responsive HTML, CSS and vanilla JavaScript; self-contained, no external dependencies. The `Core` module implements domain rules separately from rendering and browser persistence.
+- `tests/core.test.cjs`: automated Node.js tests for domain rules. Run `node --test tests/core.test.cjs` with Node.js 18 or newer.
+- Browser `localStorage` stores records per origin/browser profile. There is no remote server or shared database.
 
-The platform will combine artificial intelligence, predictive analytics, intelligent agents, and automated management systems to improve operational efficiency and support data-driven decision-making.
+## Forecasting method
 
-4. Core Features
+Net sales units (last 30 calendar days) = max(0, invoiced units minus recorded returns in the window).
 
-AI Demand Forecasting
+Daily rate = net units / 30. Lead-time demand = ceil(daily rate × selected lead time). Safety stock = ceil(daily rate × 3 days). Reorder suggestion = max(0, max(minimum stock, lead-time demand + safety stock) − currently sellable stock).
 
-Predict medicine demand using historical sales, seasonal patterns, and relevant market conditions.
+This is a simple statistical baseline, **not** a trained machine learning or generative AI model. It does not account for seasonal/weather effects, supply disruptions, days out of stock, pending orders, or demand uncertainty. Recommendations are for manual review only.
 
-Smart Inventory Management
+## Data, safety and limitations
 
-Monitor stock availability, identify shortages, and generate inventory recommendations.
+This is an early-stage prototype, not production-ready pharmaceutical software. Sample records are synthetic; no actual user adoption or download metrics are claimed. Data is stored locally and can be lost, edited or overwritten by browser activity. The audit trail is not tamper-proof. Do not enter personal health information, confidential records or secrets. No authentication, access control, multi-user synchronization, payment processing, tax calculations, external notifications, regulatory certification, or clinical guidance are provided. Code 39 labels use generated identifiers; physical scanner and printer compatibility should be validated before any real use. Expiry is interpreted as a date inclusive of the stated day; production rules require independent validation. Procurement and returns require physical confirmation; no external action is executed. JSON export is a backup for inspection; automatic restore/import is not included. Do not use this prototype to dispense or manage real medicines without appropriate engineering, regulatory and operational validation.
 
-Expiry Management
+## Future roadmap
 
-Provide automated expiry alerts and recommend stock rotation to minimize financial losses.
+- Secure backend, transactional database and role-based access.
+- Manufacturer, distributor, pharmacy and warehouse accounts and order integrations.
+- AI-assisted analytics with validated historical/seasonal data and model evaluation.
+- Human-supervised agents, alerts, stronger audit logs and automated testing.
+- Pilot studies and independent safety, security and compliance review.
 
-Batch Traceability
+## License
 
-Track pharmaceutical products through batch numbers, unique identification codes, QR codes, and barcodes.
-
-Intelligent Billing
-
-Connect medicine billing with inventory records, batch identification, and expiry validation.
-
-Digital Ordering
-
-Enable pharmacies to place orders directly with distributors through a centralized platform.
-
-AI Agents
-
-Develop intelligent agents capable of assisting with inventory monitoring, reporting, order management, and operational decision-making.
-
-Supply Chain Optimization
-
-Improve coordination between manufacturers, distributors, warehouses, and pharmacies.
-
-Product Recall Management
-
-Support the identification and tracking of affected pharmaceutical batches.
-
-Business Analytics
-
-Provide interactive dashboards, sales analysis, financial insights, and performance reports.
-
-5. Proposed Technology Stack
-
-- Frontend: React, TypeScript and responsive web technologies.
-- Backend: Node.js and Python.
-- Database: PostgreSQL.
-- Artificial Intelligence: Machine learning and large language models.
-- API Integration: REST APIs.
-- Automation: Intelligent AI agents.
-- Security: Role-based access, encryption, authentication, and audit logs.
-- Deployment: Cloud-based infrastructure.
-
-The technology stack may evolve during development.
-
-6. Target Users
-
-- Pharmaceutical manufacturers.
-- Pharmaceutical distributors.
-- Retail pharmacies.
-- Hospitals and healthcare institutions.
-- Warehouse operators.
-- Inventory and supply chain managers.
-- Healthcare technology researchers.
-
-7. Expected Impact
-
-PULSE-AI aims to:
-
-- Reduce pharmaceutical wastage.
-- Improve medicine availability.
-- Minimize unnecessary operational expenses.
-- Strengthen pharmaceutical traceability.
-- Support better business decisions.
-- Reduce manual administrative workload.
-- Improve coordination across the healthcare supply chain.
-- Make intelligent business technology more accessible.
-
-8. Research and Development
-
-The project is informed by research into real-world pharmaceutical distribution and pharmacy operations in Pakistan.
-
-Development focuses on identifying existing operational gaps and designing practical, cost-effective technological solutions.
-
-9. Development Roadmap
-
-- [x] Initial problem identification
-- [x] Market research and operational analysis
-- [x] Project concept development
-- [ ] Complete system architecture
-- [ ] Core software development
-- [ ] Database integration
-- [ ] AI forecasting integration
-- [ ] Intelligent agent development
-- [ ] Security testing
-- [ ] Pilot implementation
-- [ ] Production deployment
-
-10. Open-Source Vision
-
-PULSE-AI aims to contribute reusable software components, technical documentation, and research-driven solutions to the open-source community where appropriate.
-
-Developers, researchers, and technology enthusiasts are welcome to contribute ideas and improvements.
-
-11. Project Status
-
-Research and prototype development stage.
-
-The project is under active conceptual and technical development. Proposed features are not necessarily production-ready. Public adoption and download statistics are not yet established.
-
-12. Security and Privacy
-
-The project prioritizes responsible data management, secure access, pharmaceutical information integrity, and protection of confidential business information.
-
-Sensitive information, private credentials, and proprietary business data will not be included in the public repository.
-
-13. License
-
-Publicly released components of this repository are available under the MIT License, subject to the repository's license terms.
-
-14. Long-Term Vision
-
-To develop an intelligent, interconnected pharmaceutical ecosystem that makes healthcare supply chains more efficient, accessible, transparent, and technologically advanced.
-
-PULSE-AI — Engineering the Future of Pharmaceutical Intelligence.
+MIT — see `LICENSE`. Publish only code and data you have the rights to release. Contributions and issues are welcome; please use synthetic data when reporting bugs.
